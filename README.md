@@ -12,9 +12,9 @@ The following software tools were used to complete this project:
 
 | Software | Version used | Purpose |
 |---|---|---|
-| MySQL Community Server | [8.0.46] | Database management and SQL queries |
-| MySQL Workbench | [8.0.47] | Executing and managing SQL queries |
-| Google Colab (if used) | [2026.10] | Running Python programs |
+| MySQL Community Server | 8.0.46 | Database management and SQL queries |
+| MySQL Workbench | 8.0.47 | Executing and managing SQL queries |
+| Google Colab (if used) | 2026.10 | Running Python programs |
 
 ## 3. Execution order and reproduction steps
 
@@ -42,18 +42,18 @@ The following table presents the number of records available in each database ta
 
 | Table name | Number of records |
 |---|---:|
-| [clusters] | [8] |
-| [dark_stores] | [17] |
-| [categories] | [6] |
-| [orders] | [4947] |
+| clusters | 8 |
+| dark_stores | 17 |
+| categories | 6 |
+| orders | 4947 |
 
 ### 4.2 Aggregate sum verification
 
 The Self-check program also calculated two aggregate sums to verify the loaded data.
 Self-check aggregate results:
 
-SUM(delivery_minutes): [45822]
-SUM(order_value_inr): [1826582]
+| SUM(delivery_minutes) | 45822 |
+|SUM(order_value_inr) | 1826582 |
 
 These results serve as verification values to confirm that the data-loading process was completed correctly.
 
@@ -191,14 +191,14 @@ FROM orders;]
 ```
 ### Query output
 ### 1. Record count verification
-|Table| |Total Records|
-|clusters| |8|
-|dark_stores| |17|
-|categories|	|6|
-|orders|	|4,947|
+| Table | Total Records |
+| clusters | 8|
+| dark_stores | 17 |
+| categories | 6 |
+| orders | 4,947 |
 ### 2. Aggregate sum verification
-|Total Delivery Minutes| |Total Order Value (INR)|
-|45,822| |18,26,582|
+| Total Delivery Minutes | Total Order Value (INR) |
+| 45,822 | 18,26,582 |
 ### Interpretation
 The record count verification confirms that all four tables contain the expected number of records. The database contains 8 clusters, 17 dark stores, 6 categories and 4,947 orders.
 The aggregate calculations show that the combined delivery time across all orders is 45,822 minutes, while the total order value is ₹18,26,582.
@@ -1832,18 +1832,14 @@ Proposed layout
              BOTTLENECK CONTRIBUTION
                       40.5%
 
-----------------------------------------------------------
 | Weekly Delivery Compliance | Hourly Compliance          |
 |       (Line Chart)          |       (Bar Chart)          |
-----------------------------------------------------------
+
 | Cluster and Day-Part        | Late Orders by Bottleneck  |
 | Performance (Heat Map)      |       (Pie Chart)          |
-----------------------------------------------------------
 
  FILTERS:
  Week | City | Store | Category | Day Part
-
-----------------------------------------------------------
 
 
 ### 7. Expected dashboard benefits
