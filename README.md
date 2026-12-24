@@ -1814,14 +1814,14 @@ ORDER BY
 ```
 
 ### Output: 
-
-| KPI | Value |
+| Description | Result |
 |---|---:|
-| Total Orders | 4,947 |
-| On-Time Delivery Compliance | 76.7% |
-| Total Late Orders | 1,155 |
-| Late Orders from Three Bottlenecks | 468 |
-| Bottleneck Contribution to Late Orders | 40.5% |
+| Total orders analysed | 4,947 |
+| Cities | 2 |
+| Active stores | 16 |
+| Product categories | 6 |
+| Order weeks | 8 |
+| Total grouped output rows | 758 |
 
 ## 6. Dashboard layout
 The dashboard will be organised into the following sections:
@@ -1834,21 +1834,28 @@ Proposed layout
        BLINKIT OPERATIONS PERFORMANCE DASHBOARD
 ----------------------------------------------------------
 
-  TOTAL ORDERS     ON-TIME COMPLIANCE     LATE ORDERS
-     4,947                76.7%              1,155
+### BLINKIT OPERATIONS PERFORMANCE DASHBOARD
 
-             BOTTLENECK CONTRIBUTION
-                      40.5%
+| TOTAL ORDERS | ON-TIME COMPLIANCE | LATE ORDERS | BOTTLENECK CONTRIBUTION |
+| :---: | :---: | :---: | :---: |
+| **4,947** | **76.7%** | **1,155** | **40.5%** |
 
-| Weekly Delivery Compliance | Hourly Compliance          |
-|       (Line Chart)          |       (Bar Chart)          |
+<br>
 
-| Cluster and Day-Part        | Late Orders by Bottleneck  |
-| Performance (Heat Map)      |       (Pie Chart)          |
+| Weekly Delivery Compliance | Hourly Compliance |
+| :---: | :---: |
+| *(Line Chart)* | *(Bar Chart)* |
 
- FILTERS:
- Week | City | Store | Category | Day Part
+<br>
 
+| Cluster and Day-Part Performance | Late Orders by Bottleneck |
+| :---: | :---: |
+| *(Heat Map)* | *(Pie Chart)* |
+
+<br>
+
+| FILTERS | Week | City | Store | Category | Day Part |
+| :--- | :---: | :---: | :---: | :---: | :---: |
 
 ### 7. Expected dashboard benefits
 [The proposed dashboard will help business users:
