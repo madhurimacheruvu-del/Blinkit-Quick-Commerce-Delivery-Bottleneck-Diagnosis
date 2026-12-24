@@ -1,4 +1,4 @@
-### Blinkit-Quick-Commerce-Delivery-Bottleneck-Diagnosis
+# Blinkit-Quick-Commerce-Delivery-Bottleneck-Diagnosis
 Database and Python analysis project
 # Setup and reproduction
 
@@ -57,17 +57,17 @@ SUM(order_value_inr): [1826582]
 
 These results serve as verification values to confirm that the data-loading process was completed correctly.
 
-### Part A — Database Design, Data Loading and Verification
+# Part A — Database Design, Data Loading and Verification
 ## A1 — Create Database and Tables
 
-# Objective
+### Objective
 The objective of this task is to create a MySQL database named blinkit_ops and establish four relational tables: clusters, dark_stores, categories and orders.
 Each table is designed with an AUTO_INCREMENT primary key. Foreign key relationships are established to maintain referential integrity between the tables. The foreign keys use ON UPDATE CASCADE and ON DELETE SET NULL to ensure that changes to referenced IDs are propagated and deleted references are replaced with NULL values.
 
-# SQL query
+### SQL query
 The following SQL statements were written in schema.sql:
-
-CREATE DATABASE blinkit_ops;
+```sql
+[CREATE DATABASE blinkit_ops;
 
 USE blinkit_ops;
 
@@ -113,31 +113,31 @@ CREATE TABLE orders (
         REFERENCES categories(category_id)
         ON UPDATE CASCADE
         ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB;]
+```
 
-
-# Query output
+### Query output
 The database and all four tables were created successfully.
-Database/Table	Status
-blinkit_ops	Created successfully
-clusters	Created successfully
-dark_stores	Created successfully
-categories	Created successfully
-orders	Created successfully
+[|Database/Table| |Status|
+|blinkit_ops|	Created successfully
+|clusters| |Created successfully|
+|dark_stores| |Created successfully|
+|categories| |Created successfully|
+|orders| |Created successfully|]
 
-# Interpretation
+### Interpretation
 The database was successfully established with four interconnected tables. Primary keys provide unique identification for records, while foreign keys establish relationships between clusters, dark stores, categories and orders.
 The ON UPDATE CASCADE and ON DELETE SET NULL constraints help maintain referential integrity when referenced records are modified or deleted.
 
 ## A2 — Generate and Load Dataset
-# Objective
+### Objective
 The objective of this task is to generate the synthetic Blinkit dataset using the provided Python program and load the generated records into the corresponding MySQL tables.
 The Python script generate_data.py generates the dataset and automatically creates a SQL file named load_data.sql, containing the INSERT statements required to populate all four tables.
 
-# Python command
+### Python command
 python3 generate_data.py
 
-# Output
+### Output
 {
     'clusters': 8,
     'dark_stores': 17,
@@ -146,25 +146,26 @@ python3 generate_data.py
 }
 
 
-# Data loading procedure
+### Data loading procedure
 1. Executed generate_data.py to generate the dataset.
 2. The program automatically created load_data.sql.
 3. Opened MySQL Workbench and executed schema.sql to create the database and tables.
 4. Executed load_data.sql in the blinkit_ops database.
 5. The generated SQL statements inserted the records into their respective tables.
 
-# Interpretation
+### Interpretation
 The dataset was successfully generated with four groups of records: 8 clusters, 17 dark stores, 6 product categories and 4,947 orders.
 The generated load_data.sql file was used to populate the database tables. This completed the data-loading process and provided the dataset required for further SQL queries and Python-based analysis.
 
 ## A3 — Verify Record Counts and Aggregate Sums
-# Objective
+### Objective
 The objective of this task is to verify whether the generated dataset has been loaded correctly into the MySQL database.
 
 Four COUNT(*) queries are used to determine the number of records in each table. An additional query calculates the total delivery time and total order value using the SUM() aggregate function.
 
-# SQL queries
-USE blinkit_ops;
+### SQL queries
+```sql
+[USE blinkit_ops;
 
 -- Verify the number of clusters
 SELECT COUNT(*) AS total_clusters
@@ -186,29 +187,28 @@ FROM orders;
 SELECT
     SUM(delivery_minutes) AS total_delivery_minutes,
     SUM(order_value_inr) AS total_order_value_inr
-FROM orders;
-
-
-# Query output
-# 1. Record count verification
-Table	Total Records
-clusters	8
-dark_stores	17
-categories	6
-orders	4,947
-# 2. Aggregate sum verification
-Total Delivery Minutes	Total Order Value (INR)
-45,822	18,26,582
-# Interpretation
+FROM orders;]
+```
+### Query output
+### 1. Record count verification
+[|Table| |Total Records|
+|clusters| |8|
+|dark_stores| |17|
+|categories|	|6|
+|orders|	|4,947|]
+### 2. Aggregate sum verification
+[|Total Delivery Minutes| |Total Order Value (INR)|
+|45,822|	|18,26,582|]
+### Interpretation
 The record count verification confirms that all four tables contain the expected number of records. The database contains 8 clusters, 17 dark stores, 6 categories and 4,947 orders.
 The aggregate calculations show that the combined delivery time across all orders is 45,822 minutes, while the total order value is ₹18,26,582.
 Both the record counts and aggregate sums match the expected values specified in the assignment. This confirms that the dataset has been loaded correctly and that the database is ready for further analysis.
 
 ## A4a — [Orders with Missing Stores]
-## Find orders whose store does not exist
+### Find orders whose store does not exist
 
 ### Objective
-[Count orders that do not have a matching store in the dark_stores table.]
+Count orders that do not have a matching store in the dark_stores table.
 
 ### SQL query
 
@@ -229,12 +229,12 @@ WHERE d.store_id IS NULL;]
 
 ### Interpretation
 
-[This confirms that every order with a non-NULL store ID refers to an existing store.]
+This confirms that every order with a non-NULL store ID refers to an existing store.
 
 ## A4b — [Find every store and its order count]
 
 ### Objective
-[Display all stores, including stores that have zero orders, sorted by ascending order count.]
+Display all stores, including stores that have zero orders, sorted by ascending order count.
 
 ### SQL query
 
@@ -254,7 +254,8 @@ ORDER BY order_count ASC;]
 
 ### Query output
 
-[| Store ID | Store Name             | Order Count |
+[
+| Store ID | Store Name             | Order Count |
 |----------|------------------------|-------------|
 | 17       | Thane East Pilot DS-17 | 0           |
 | 16       | Bannerghatta DS-16     | 197         |
@@ -276,16 +277,16 @@ ORDER BY order_count ASC;]
 
 ### Interpretation
 
-[- LEFT JOIN ensures every store appears.
+- LEFT JOIN ensures every store appears.
 - COUNT(o.order_id) counts actual orders.
 - GROUP BY groups orders store-wise.
 - ORDER BY sorts stores from lowest to highest order count.
-Important: Identify the store or stores with zero orders from your output.]
+Important: Identify the store or stores with zero orders from your output.
 
-## A4c — [Repeat A4b using COUNT(*)]
+## A4c — Repeat A4b using COUNT(*)
 
 ### Objective
-[Understand the difference between COUNT(*) and COUNT(orders.order_id)]
+Understand the difference between COUNT(*) and COUNT(orders.order_id)
 
 ### SQL query
 
@@ -305,7 +306,8 @@ ORDER BY order_count ASC;]
 
 ### Query output
 
-[| Store ID | Store Name             | COUNT(*) |
+[
+| Store ID | Store Name             | COUNT(*) |
 |----------|------------------------|----------|
 | 17       | Thane East Pilot DS-17 | 1        |
 | 16       | Bannerghatta DS-16     | 197      |
@@ -365,7 +367,7 @@ FROM orders;]
 
 ### Interpretation
 
-[Count orders for store 16 in week 8 and record the output. This is the number of orders that will be temporarily deleted. Delete those orders.Do not add LIMIT to this query.Count all orders after deletion. The count should be smaller than 4947 by exactly the number recorded while counting the orders for store 16 in week 8. By rollback, the deleted records are restored. Count all orders again. It will give 4947]
+Count orders for store 16 in week 8 and record the output. This is the number of orders that will be temporarily deleted. Delete those orders.Do not add LIMIT to this query.Count all orders after deletion. The count should be smaller than 4947 by exactly the number recorded while counting the orders for store 16 in week 8. By rollback, the deleted records are restored. Count all orders again. It will give 4947
 
 ---
 
@@ -377,7 +379,7 @@ Part B focuses on using Python to process the available dataset and perform the 
 
 ### Objective
 
-[DESCRIBE THE PURPOSE OF THE PYTHON PROGRAM.]
+DESCRIBE THE PURPOSE OF THE PYTHON PROGRAM.
 
 ### Python code
 
@@ -997,9 +999,9 @@ Outside-bottleneck compliance fall (weeks 1-2 minus weeks 7-8): 10.2 pp]
 ```
 
 
-### Part C  Diagnostic queries in SQL (25 marks)
+# Part C  Diagnostic queries in SQL (25 marks)
 
-## Introduction
+### Introduction
 
 Part C involves advanced SQL analysis to derive deeper insights from the database. The queries use advanced SQL concepts such as Common Table Expressions (CTEs), window functions, ranking operations and aggregate functions wherever required.
 
@@ -1350,47 +1352,48 @@ ON orders (store_id, order_hour);]
 
 ### Interpretation
 
-[C1 has 2 rows, C2 18, C3 8, C4 6, C5 3, C6 2, C8 16, C9 3 rows and C9b 1 value; C5 uses HAVING, two common table expressions and RANK; C6 uses PARTITION BY; C7 uses a common table expression and a subquery.
+C1 has 2 rows, C2 18, C3 8, C4 6, C5 3, C6 2, C8 16, C9 3 rows and C9b 1 value; C5 uses HAVING, two common table expressions and RANK; C6 uses PARTITION BY; C7 uses a common table expression and a subquery.
 C10(a) shows five distinct-count figures and a selectivity table; C10(b) shows the two index rows in the right column order; C10(c) answers all three filters and cites the left-to-right use of the index's columns.
-The queries read the data only through the tables created in Part A (no values typed in by hand).]
+The queries read the data only through the tables created in Part A (no values typed in by hand).
 
-### Part D — Diagnosis, dashboard specification and three prioritised fixes (35 marks)
+# Part D — Diagnosis, dashboard specification and three prioritised fixes (35 marks)
 
 ## Introduction
 The purpose of this section is to examine the business situation using the findings obtained from the database and Python analysis. The available results are used to identify potential problems, understand their possible causes, and determine areas that require improvement.
 
 ### D1. Bottleneck diagnosis
 
-[Pattern table. A Markdown table with one row for each of the three bottleneck patterns, in rank order (lowest compliance first), with the columns: rank, cluster, city, day part, orders, compliance %, late orders, share of all late orders (%), slow stage (picking/riding/neither), category-driven (yes/no).
-Three hypothesis tests. For each hypothesis write four labelled lines: Hypothesis, Test (the query label or function that produced the numbers), Numbers, Verdict (Confirmed, Rejected or Inconclusive), plus one sentence of interpretation.]
+Pattern table. A Markdown table with one row for each of the three bottleneck patterns, in rank order (lowest compliance first), with the columns: rank, cluster, city, day part, orders, compliance %, late orders, share of all late orders (%), slow stage (picking/riding/neither), category-driven (yes/no).
+Three hypothesis tests. For each hypothesis write four labelled lines: Hypothesis, Test (the query label or function that produced the numbers), Numbers, Verdict (Confirmed, Rejected or Inconclusive), plus one sentence of interpretation.
 
 ## D1. Business Findings and Hypothesis Testing
 1. Identified bottleneck patterns
 The following table presents the three major delivery bottlenecks identified from the analysis.
-[| Rank | Cluster | City | Day Part | Total Orders | Compliance (%) | Late Orders | Share of All Late Orders (%) | Main Bottleneck Stage | Category-Driven |
+
+| Rank | Cluster | City | Day Part | Total Orders | Compliance (%) | Late Orders | Share of All Late Orders (%) | Main Bottleneck Stage | Category-Driven |
 |---:|---|---|---|---:|---:|---:|---:|---|---|
 | 1 | Andheri-Bandra West | Mumbai | Evening | 294 | 9.2 | 267 | 23.1 | Picking | No |
 | 2 | Whitefield-Marathahalli | Bengaluru | Morning | 151 | 23.8 | 115 | 10.0 | Riding | No |
-| 3 | Koramangala-HSR | Bengaluru | Afternoon | 214 | 59.8 | 86 | 7.4 | Picking | Yes |]
+| 3 | Koramangala-HSR | Bengaluru | Afternoon | 214 | 59.8 | 86 | 7.4 | Picking | Yes |
 
 
 ## 2. Hypothesis testing
 H1: Delivery delays are caused by a specific operational stage
 Hypothesis: Each identified bottleneck is mainly caused by either picking delays or riding delays.
 
-# Evidence and findings:
+### Evidence and findings:
 
-# Pattern 1 – Andheri-Bandra West, Evening
+### Pattern 1 – Andheri-Bandra West, Evening
 - Picking time excess: 3.73 minutes.
 - Riding time excess: 0.05 minutes.
 - Identified bottleneck stage: Picking.
 - Verdict: Confirmed – Picking time exceeds the overall average by at least 0.5 minutes, while riding time does not.
-# Pattern 2 – Whitefield-Marathahalli, Morning
+### Pattern 2 – Whitefield-Marathahalli, Morning
 - Picking time excess: -0.28 minutes.
 - Riding time excess: 2.92 minutes.
 - Identified bottleneck stage: Riding.
 - Verdict: Confirmed – Riding time exceeds the overall average by at least 0.5 minutes, while picking time does not.
-# Pattern 3 – Koramangala-HSR, Afternoon
+### Pattern 3 – Koramangala-HSR, Afternoon
 - Picking time excess: 0.97 minutes.
 - Riding time excess: -0.25 minutes.
 - Identified bottleneck stage: Picking.
@@ -1400,7 +1403,7 @@ Overall H1 verdict: Confirmed for all three bottleneck patterns.
 H2: Fresh Produce is responsible for lower delivery compliance
 Hypothesis: Fresh Produce orders have lower delivery compliance than other categories, even after excluding the Koramangala-HSR Afternoon bottleneck.
 
-# Evidence and findings:
+## Evidence and findings:
 The following output was obtained using the -- D1-H2 SQL query.
 | Category Group | Orders | Compliance (%) |
 |---|---:|---:|
@@ -1507,9 +1510,9 @@ FROM orders;]
 ```
 
 # Expected output
-[| Total Orders | On-Time Compliance (%) | Late Orders | Bottleneck Late-Order Share (%) |
+| Total Orders | On-Time Compliance (%) | Late Orders | Bottleneck Late-Order Share (%) |
 |--------------|------------------------|-------------|---------------------------------|
-| 4947         | 76.7                   | 1155        | 40.5                            |]
+| 4947         | 76.7                   | 1155        | 40.5                            |
 
 
 ## 4. Proposed charts and visualisations
@@ -1546,8 +1549,8 @@ ORDER BY o.order_week, c.city;]
 ```
 
 
-## Output:
-[| City      | Week | Orders | Compliance (%) |
+### Output:
+| City      | Week | Orders | Compliance (%) |
 |-----------|------|--------|----------------|
 | Bengaluru | 1    | 273    | 85.0           |
 | Bengaluru | 2    | 289    | 84.8           |
@@ -1564,14 +1567,14 @@ ORDER BY o.order_week, c.city;]
 | Mumbai    | 5    | 288    | 74.7           |
 | Mumbai    | 6    | 297    | 74.7           |
 | Mumbai    | 7    | 317    | 62.8           |
-| Mumbai    | 8    | 322    | 70.5           |]
+| Mumbai    | 8    | 322    | 70.5           |
 
 
-# Interpretation:
+### Interpretation:
 Both cities show a decline in delivery compliance towards the later weeks. Mumbai experiences a particularly noticeable drop in Week 7.
 
 ## 4.2 Hourly delivery compliance — Bar chart
-# SQL query
+### SQL query
 
 ```sql
 [-- D2.2 Hourly delivery compliance
@@ -1595,7 +1598,7 @@ ORDER BY order_hour;]
 
 
 ## Output:
-[| Hour | Orders | Compliance (%) | Avg Delivery (Minutes) |
+| Hour | Orders | Compliance (%) | Avg Delivery (Minutes) |
 |------|--------|----------------|------------------------|
 | 6    | 61     | 77.0           | 8.95                   |
 | 7    | 116    | 86.2           | 8.84                   |
@@ -1614,14 +1617,14 @@ ORDER BY order_hour;]
 | 20   | 446    | 74.7           | 9.39                   |
 | 21   | 306    | 75.8           | 9.23                   |
 | 22   | 170    | 82.9           | 8.99                   |
-| 23   | 91     | 71.4           | 9.30                   |]
+| 23   | 91     | 71.4           | 9.30                   |
 
 
-## Interpretation:
+### Interpretation:
 The evening hours, particularly 18:00–20:00, have relatively low compliance and high order volumes. This makes evening operations an important area for improvement.
 
 ## 4.3 Cluster and day-part performance — Heat map
-# SQL query
+### SQL query
 
 ```sql
 [-- D2.3 Cluster and day-part performance
@@ -1663,8 +1666,8 @@ ORDER BY
     );]
 ```
 
-## Output:
-[| Cluster | Day Part | Total Orders | Compliance (%) |
+### Output:
+| Cluster | Day Part | Total Orders | Compliance (%) |
 |---|---|---:|---:|
 | Andheri-Bandra West | Morning | 166 | 78.9 |
 | Andheri-Bandra West | Afternoon | 205 | 82.0 |
@@ -1697,13 +1700,13 @@ ORDER BY
 | Electronic City-Bannerghatta | Morning | 79 | 82.3 |
 | Electronic City-Bannerghatta | Afternoon | 125 | 76.0 |
 | Electronic City-Bannerghatta | Evening | 181 | 81.8 |
-| Electronic City-Bannerghatta | Late night | 54 | 79.6 |]
+| Electronic City-Bannerghatta | Late night | 54 | 79.6 |
 
-## Interpretation:
+### Interpretation:
 The heat map highlights three major problem areas: Andheri-Bandra West Evening, Whitefield-Marathahalli Morning and Koramangala-HSR Afternoon. These cells have substantially lower compliance than most other segments.
 
 ## 4.4 Late orders by bottleneck — Pie chart
-# SQL query
+### SQL query
 
 ```sql
 [-- D2.4 Late orders by bottleneck
@@ -1743,16 +1746,16 @@ ORDER BY late_orders DESC;]
 ```
 
 
-# Output:
-[| Category | Late Orders | Share of Total Late Orders (%) |
+### Output:
+| Category | Late Orders | Share of Total Late Orders (%) |
 |---|---:|---:|
 | Andheri-Bandra West - Evening | 267 | 23.1 |
 | Whitefield-Marathahalli - Morning | 115 | 10.0 |
 | Koramangala-HSR - Afternoon | 86 | 7.4 |
 | All Other Cells | 687 | 59.5 |
-| **Total** | **1155** | **100.0** |]
+| **Total** | **1155** | **100.0** |
 
-# Interpretation:
+### Interpretation:
 The three identified bottlenecks contribute 40.5% of all late orders. The remaining 59.5% originate from other operational segments, showing that improvements should not be limited to the three major bottlenecks.
 
 ## 5. Dashboard filters
@@ -1767,7 +1770,7 @@ Note: A calendar date-range filter is not included because the dataset contains 
 SQL code — Example of filtered dashboard data
 The following query demonstrates how to examine performance by city, store, category and week.
 
-# SQL query
+### SQL query
 ```sql
 [-- D2.5: Filterable store and category performance
 
@@ -1807,7 +1810,7 @@ ORDER BY
     o.order_week;]
 ```
 
-# Output: 
+### Output: 
 [| KPI | Value |
 |---|---:|
 | Total Orders | 4,947 |
@@ -1869,44 +1872,44 @@ Overall, the dashboard will support data-driven decisions, improve delivery effi
 Based on the diagnosis performed in Part D1, this section presents corrective actions that can help address the identified business problems. The recommendations are arranged according to their urgency, potential business impact and importance.
 
 ## 1. High-priority fixes
-# Problem identified
+### Problem identified
 The Andheri-Bandra West cluster during the Evening period has the most severe delivery-performance issue. Out of 294 orders, only 9.2% were delivered within 10 minutes, resulting in 267 late orders. The average picking time was 7.59 minutes, which is 3.73 minutes higher than the overall average picking time of 3.86 minutes.
-# Recommended action
+### Recommended action
 Increase picking capacity during evening peak hours by:
 - Assigning additional staff to picking operations.
 - Improving product arrangement and inventory availability.
 - Preparing frequently ordered products in advance.
 - Monitoring picking time during peak demand.
-# Expected benefit
+### Expected benefit
 If compliance improves to the outside-bottleneck baseline of 84.0%, approximately 220 late orders could be avoided in this pattern.
 
 ## 2. Medium-priority fixes
-# Problem identified
+### Problem identified
 The Whitefield-Marathahalli cluster during the Morning period has poor delivery performance. Out of 151 orders, only 23.8% were delivered within 10 minutes, resulting in 115 late orders. The average riding time was 8.32 minutes, which is 2.92 minutes higher than the overall average riding time of 5.40 minutes.
-# Recommended action
+### Recommended action
 Improve rider availability and delivery efficiency by:
 - Ensuring sufficient riders are available during morning peak hours.
 - Assigning orders to nearby available riders.
 - Optimising delivery routes.
 - Monitoring rider waiting time and travel time.
-# Expected benefit
+### Expected benefit
 If compliance improves to the outside-bottleneck baseline of 84.0%, approximately 91 late orders could be avoided in this pattern.
 
 ## 3. Low-priority fixes
-# Problem identified
+### Problem identified
 The Koramangala-HSR cluster during the Afternoon period has a delivery compliance rate of only 59.8% across 214 orders, resulting in 86 late orders. Fresh Produce is a particularly weak category, with only 8.5% compliance among its 71 orders. Its average picking time is 7.52 minutes.
 
-# Recommended action
+### Recommended action
 Improve Fresh Produce picking operations by:
 - Separating and organising fresh produce inventory.
 - Improving stock availability and product identification.
 - Assigning trained staff to Fresh Produce orders.
 - Monitoring category-wise picking time and compliance.
 
-# Expected benefit
+### Expected benefit
 If the overall compliance of this cluster and day-part improves to the outside-bottleneck baseline of 84.0%, approximately 52 late orders could be avoided.
 
-# 4. Summary of prioritised recommendations
+## 4. Summary of prioritised recommendations
 | Priority | Problem | Recommended fix | Expected outcome |
 |---|---|---|---|
 | High | Andheri-Bandra West Evening has 9.2% compliance and 267 late orders, mainly due to picking delays. | Increase evening picking staff, improve inventory arrangement and prepare frequently ordered products. | Approximately 220 fewer late orders if compliance reaches 84.0%. |
