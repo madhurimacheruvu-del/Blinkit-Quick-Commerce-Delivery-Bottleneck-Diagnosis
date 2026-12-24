@@ -191,20 +191,20 @@ FROM orders;]
 ```
 ### Query output
 ### 1. Record count verification
-[|Table| |Total Records|
+|Table| |Total Records|
 |clusters| |8|
 |dark_stores| |17|
 |categories|	|6|
-|orders|	|4,947|]
+|orders|	|4,947|
 ### 2. Aggregate sum verification
-[|Total Delivery Minutes| |Total Order Value (INR)|
-|45,822|	|18,26,582|]
+|Total Delivery Minutes| |Total Order Value (INR)|
+|45,822| |18,26,582|
 ### Interpretation
 The record count verification confirms that all four tables contain the expected number of records. The database contains 8 clusters, 17 dark stores, 6 categories and 4,947 orders.
 The aggregate calculations show that the combined delivery time across all orders is 45,822 minutes, while the total order value is ₹18,26,582.
 Both the record counts and aggregate sums match the expected values specified in the assignment. This confirms that the dataset has been loaded correctly and that the database is ready for further analysis.
 
-## A4a — [Orders with Missing Stores]
+## A4a — Orders with Missing Stores
 ### Find orders whose store does not exist
 
 ### Objective
@@ -223,15 +223,13 @@ WHERE d.store_id IS NULL;]
 ```
 
 ### Query output
-
-[missing_store_orders
-                    0]
+| missing_store_orders | |0|
 
 ### Interpretation
 
 This confirms that every order with a non-NULL store ID refers to an existing store.
 
-## A4b — [Find every store and its order count]
+## A4b — Find every store and its order count
 
 ### Objective
 Display all stores, including stores that have zero orders, sorted by ascending order count.
@@ -254,7 +252,7 @@ ORDER BY order_count ASC;]
 
 ### Query output
 
-[
+
 | Store ID | Store Name             | Order Count |
 |----------|------------------------|-------------|
 | 17       | Thane East Pilot DS-17 | 0           |
@@ -273,7 +271,7 @@ ORDER BY order_count ASC;]
 | 10       | HSR Layout DS-10       | 352         |
 | 13       | Indiranagar DS-13      | 378         |
 | 2        | Bandra West DS-2       | 413         |
-| 9        | Koramangala DS-9       | 421         |]
+| 9        | Koramangala DS-9       | 421         |
 
 ### Interpretation
 
@@ -306,7 +304,6 @@ ORDER BY order_count ASC;]
 
 ### Query output
 
-[
 | Store ID | Store Name             | COUNT(*) |
 |----------|------------------------|----------|
 | 17       | Thane East Pilot DS-17 | 1        |
@@ -325,16 +322,16 @@ ORDER BY order_count ASC;]
 | 10       | HSR Layout DS-10       | 352      |
 | 13       | Indiranagar DS-13      | 378      |
 | 2        | Bandra West DS-2       | 413      |
-| 9        | Koramangala DS-9       | 421      |]
+| 9        | Koramangala DS-9       | 421      |
 
 ### Interpretation
 
-[In A4b, COUNT(o.order_id) counts only matching order records because NULL values are ignored. Therefore, stores with no orders correctly show zero. In A4c, COUNT(*) counts every resulting row, including the NULL-extended row produced by the LEFT JOIN. Hence, a store with zero orders shows a count of 1 instead of 0. Therefore, COUNT(o.order_id) is the correct method.]
+In A4b, COUNT(o.order_id) counts only matching order records because NULL values are ignored. Therefore, stores with no orders correctly show zero. In A4c, COUNT(*) counts every resulting row, including the NULL-extended row produced by the LEFT JOIN. Hence, a store with zero orders shows a count of 1 instead of 0. Therefore, COUNT(o.order_id) is the correct method.
 
-## A5 — [Transaction Demonstration]
+## A5 — Transaction Demonstration
 
 ### Objective
-[Temporarily delete orders belonging to store 16 in week 8, verify the change, and restore the original data using ROLLBACK.]
+Temporarily delete orders belonging to store 16 in week 8, verify the change, and restore the original data using ROLLBACK.
 
 ### SQL query
 
@@ -362,8 +359,7 @@ FROM orders;]
 ```
 
 ### Query output
-
-[Expected final count: 4947]
+Expected final count: 4947
 
 ### Interpretation
 
