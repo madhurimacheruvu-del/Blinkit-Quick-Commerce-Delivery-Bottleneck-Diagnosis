@@ -1376,6 +1376,9 @@ The following table presents the three major delivery bottlenecks identified fro
 ## 2. Hypothesis testing
 H1: Delivery delays are caused by a specific operational stage
 Hypothesis: Each identified bottleneck is mainly caused by either picking delays or riding delays.
+| Total Orders | On-Time Compliance (%) | Late Orders | Bottleneck Late-Order Share (%) |
+|--------------|------------------------|-------------|---------------------------------|
+| 4947         | 76.7                   | 1155        | 40.5                            |
 
 ### Evidence and findings:
 
@@ -1506,9 +1509,13 @@ FROM orders;]
 ```
 
 # Expected output
-| Total Orders | On-Time Compliance (%) | Late Orders | Bottleneck Late-Order Share (%) |
-|--------------|------------------------|-------------|---------------------------------|
-| 4947         | 76.7                   | 1155        | 40.5                            |
+| KPI | Value |
+|---|---:|
+| Total Orders | 4,947 |
+| On-Time Delivery Compliance | 76.7% |
+| Total Late Orders | 1,155 |
+| Late Orders from Three Bottlenecks | 468 |
+| Bottleneck Contribution to Late Orders | 40.5% |
 
 
 ## 4. Proposed charts and visualisations
@@ -1807,13 +1814,14 @@ ORDER BY
 ```
 
 ### Output: 
-[| KPI | Value |
+
+| KPI | Value |
 |---|---:|
 | Total Orders | 4,947 |
 | On-Time Delivery Compliance | 76.7% |
 | Total Late Orders | 1,155 |
 | Late Orders from Three Bottlenecks | 468 |
-| Bottleneck Contribution to Late Orders | 40.5% |]
+| Bottleneck Contribution to Late Orders | 40.5% |
 
 ## 6. Dashboard layout
 The dashboard will be organised into the following sections:
