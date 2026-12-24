@@ -339,27 +339,20 @@ Temporarily delete orders belonging to store 16 in week 8, verify the change, an
 [-- A5
 
 START TRANSACTION;
--- Count orders for store 16 in week 8
-SELECT COUNT(*) AS store16_week8_count
-FROM orders
-WHERE store_id = 16
-AND order_week = 8;
--- Delete those orders
-DELETE FROM orders
-WHERE store_id = 16
-AND order_week = 8;
--- Count all orders after deletion
-SELECT COUNT(*) AS total_after_delete
-FROM orders;
--- Rollback the transaction
+SELECT COUNT(*) AS store16_week8 FROM orders WHERE store_id = 16 AND order_week = 8;
+DELETE FROM orders WHERE store_id = 16 AND order_week = 8;
+SELECT COUNT(*) AS total_after_delete FROM orders;
 ROLLBACK;
--- Count all orders again
-SELECT COUNT(*) AS total_after_rollback
-FROM orders;]
+SELECT COUNT(*) AS total_after_rollback FROM orders;
+]
 ```
 
 ### Query output
-Expected final count: 4947
+| Step | Count |
+| ---- | ----- |
+| Store 16, week 8 orders | <<A5 COUNT 1>> |
+| All orders after DELETE | <<A5 COUNT 2>> |
+| All orders after ROLLBACK	| <<A5 COUNT 3>> |
 
 ### Interpretation
 
@@ -937,6 +930,15 @@ Andheri-Bandra West | Evening            294   FILL C5/C9             9.2      F
 Whitefield-Marathahalli | Morning          151   FILL C5/C9            23.8      FILL C5/C9             115      FILL C5/C9  PENDING
 Koramangala-HSR | Afternoon              214   FILL C5/C9            59.8      FILL C5/C9              86      FILL C5/C9  PENDING
 
+
+SQL figures are from C5 and C9.
+
+| Cell | Orders (Python) | Orders (SQL) | Compliance % (Python) | Compliance % (SQL) | Late (Python) | Late (SQL) | Match |
+|---- | ---------------- | ----------- | ---------------------- | ------------------ | ------------- | ---------- | ----- |
+| Andheri-Bandra West, Evening | 294 | 294 | 9.2 | 9.2 | 267	| 267 | yes |
+| Whitefield-Marathahalli, Morning | 151 | 151	| 23.8	| 23.8	| 115 | 115	| yes |
+| Koramangala-HSR, Afternoon | 214 | 214 | 59.8 | 59.8 | 86 | 86 | yes |
+
 ========== TASK 7: STAGE AND CATEGORY ANALYSIS ==========
 Overall mean pick minutes: 3.86
 Overall mean ride minutes: 5.40
@@ -1343,7 +1345,14 @@ ON orders (store_id, order_hour);]
 | Table  | Non_unique | Key_name              | Seq_in_index | Column_name | Index_type |
 |--------|-----------:|-----------------------|-------------:|-------------|------------|
 | orders | 1          | idx_orders_store_hour | 1            | store_id    | BTREE      |
-| orders | 1          | idx_orders_store_hour | 2            | order_hour  | BTREE      |]
+| orders | 1          | idx_orders_store_hour | 2            | order_hour  | BTREE      |
+
+-- C10(c)
+| Query filter | Can idx_orders_store_hour serve it efficiently? | Why |
+| ------------ | ----------------------------------------------- | --- |
+| store_id = 5 | Yes | store_id is the leftmost column of the index. |
+| store_id = 5 AND order_hour = 19 | Yes, best of the three | Both columns are used, left to right, which narrows the rows furthest.|
+| order_hour = 19 |	No | The leftmost column is missing from the filter, so MySQL cannot seek directly on order_hour.|
 
 
 ### Interpretation
@@ -1372,6 +1381,44 @@ The following table presents the three major delivery bottlenecks identified fro
 | 2 | Whitefield-Marathahalli | Bengaluru | Morning | 151 | 23.8 | 115 | 10.0 | Riding | No |
 | 3 | Koramangala-HSR | Bengaluru | Afternoon | 214 | 59.8 | 86 | 7.4 | Picking | Yes |
 
+### H1
+### Hypothesis:
+In each of the three bottleneck patterns the delay comes from one stage only.
+Test: Stage excesses from Part B task 7 in analysis.py.
+Numbers:
+| Pattern | Pick excess (min) | Ride excess (min) | Verdict |
+|---|---:|---:|---|
+| Andheri-Bandra West, Evening | 3.73 | 0.05 | Confirmed |
+| Whitefield-Marathahalli, Morning | -0.28 | 2.92 | Confirmed |
+| Koramangala-HSR, Afternoon | 0.97 | -0.25 | Confirmed |
+Verdict: Confirmed for all three patterns.
+
+Each cell has exactly one stage at least 0.5 minute above the overall average, so each fix can target one stage.
+
+### H2
+### Hypothesis:
+Fresh Produce orders are slow in every cluster, not in one place only.
+Test: Query -- D1-H2, which excludes the Koramangala-HSR Afternoon cell.
+Numbers:
+| Category group | Orders | Compliance (%) |
+|---|---:|---:|
+| All other categories | 3646 | 77.4 |
+| Fresh Produce | 1087 | 77.4 |
+Verdict: Rejected (the difference is under 2 points).
+Outside that one cell Fresh Produce performs the same as other categories, so its problem is local.
+
+### H3
+### Hypothesis:
+The three bottleneck patterns explain the fall in compliance between weeks 1–2 and weeks 7–8 in both cities.
+Test: Part B task 8 in analysis.py.
+Numbers:
+| City | Fall, all orders (points) | Fall outside the three patterns (points) | Points that disappear | Verdict |
+|---|---:|---:|---:|---|
+| Bengaluru | 12.2 | 11.1 | 1.2 | Rejected |
+| Mumbai | 14.2 | 10.2 | 4.0 | Rejected |
+
+Verdict: Rejected for both cities (the remaining fall is 5 points or more).
+A large decline remains in both cities that the three fixes will not address.
 
 ## 2. Hypothesis testing
 H1: Delivery delays are caused by a specific operational stage
